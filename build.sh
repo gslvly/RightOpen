@@ -4,13 +4,19 @@ set -e
 # 脚本所在目录，挪到任何位置都能跑
 SCRIPT_DIR="${0:A:h}"
 SRC="$SCRIPT_DIR/src"
-APP="/Applications/OpenInApp.app"
+APP="/Applications/RightOpen.app"
 EXT="$APP/Contents/PlugIns/FinderExt.appex"
-EXT_ID="com.gs.OpenInApp.FinderExt"
-TARGET="arm64-apple-macos11"
+EXT_ID="com.gs.RightOpen.FinderExt"
+TARGET="$(uname -m)-apple-macos11"   # arm64 / x86_64 自动适配
+
+# 前置检查：没有 Command Line Tools 时给出人话提示，而不是一句 command not found
+if ! command -v swiftc >/dev/null; then
+    echo "!! 找不到 swiftc，请先安装 Command Line Tools:  xcode-select --install" >&2
+    exit 1
+fi
 
 echo "==> 清理旧 build"
-killall OpenInApp 2>/dev/null || true
+killall RightOpen 2>/dev/null || true
 rm -rf "$APP"
 
 echo "==> 组装 bundle 目录结构"
@@ -19,7 +25,7 @@ mkdir -p "$EXT/Contents/MacOS"
 
 echo "==> 编译宿主 App 二进制"
 swiftc "$SRC/HostMain.swift" \
-    -o "$APP/Contents/MacOS/OpenInApp" \
+    -o "$APP/Contents/MacOS/RightOpen" \
     -target "$TARGET" \
     -framework Cocoa
 
